@@ -1989,8 +1989,9 @@ impl CdpClient {
     }
 
     /// Look up the CDP `key`, `code`, and Windows virtual-key-code for a key
-    /// name: single letters/digits, or a common named key (Enter, Escape,
-    /// Tab, Backspace, Delete, Space, arrow keys).
+    /// name: single letters/digits/punctuation (or a punctuation `code` name
+    /// such as Slash), or a common named key (Enter, Escape, Tab, Backspace,
+    /// Delete, Space, arrow keys).
     fn key_info(name: &str) -> Option<(String, String, i64)> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
@@ -2011,6 +2012,28 @@ impl CdpClient {
                     i64::from(c as u8), // '0'..='9' == 0x30..=0x39, matching VK_0..VK_9
                 ));
             }
+            if c.is_ascii_punctuation() {
+                // Shared US-layout table; `key` is the character itself.
+                return Some(Self::char_key_info(c));
+            }
+        }
+        // `code` names of the punctuation keys map to the unshifted character.
+        let punct = match name.to_ascii_lowercase().as_str() {
+            "slash" => Some('/'),
+            "period" => Some('.'),
+            "comma" => Some(','),
+            "minus" => Some('-'),
+            "equal" => Some('='),
+            "semicolon" => Some(';'),
+            "quote" => Some('\''),
+            "backquote" => Some('`'),
+            "bracketleft" => Some('['),
+            "bracketright" => Some(']'),
+            "backslash" => Some('\\'),
+            _ => None,
+        };
+        if let Some(c) = punct {
+            return Some(Self::char_key_info(c));
         }
         let (key, code, vk) = match name.to_ascii_lowercase().as_str() {
             "enter" | "return" => ("Enter", "Enter", 13),
@@ -3188,6 +3211,26 @@ mod tests {
     /// one of these is delivered as an escape sequence instead of itself.
     fn is_navigation_vk(vk: i64) -> bool {
         matches!(vk, 8 | 9 | 13 | 27 | 33..=46)
+    }
+
+    #[test]
+    fn key_info_accepts_punctuation_chars_and_code_names() {
+        let slash = ("/".to_string(), "Slash".to_string(), 191);
+        assert_eq!(CdpClient::key_info("/"), Some(slash.clone()));
+        assert_eq!(CdpClient::key_info("Slash"), Some(slash));
+        assert_eq!(
+            CdpClient::key_info("."),
+            Some((".".to_string(), "Period".to_string(), 190))
+        );
+        assert_eq!(
+            CdpClient::key_info("bracketleft"),
+            Some(("[".to_string(), "BracketLeft".to_string(), 219))
+        );
+        assert_eq!(
+            CdpClient::key_info("Backslash"),
+            Some(("\\".to_string(), "Backslash".to_string(), 220))
+        );
+        assert_eq!(CdpClient::key_info("Bogus"), None);
     }
 
     #[test]

@@ -585,8 +585,9 @@ enum Command {
     ///
     /// For modifier shortcuts (Cmd+D, Cmd+S, Ctrl+Shift+I, ...) that
     /// page-level KeyboardEvent dispatch can't simulate as trusted. Combo is
-    /// `+`-separated; the last segment is the key (a single letter/digit, or
-    /// a named key like Enter/Escape/Tab/Backspace/Delete/Space/ArrowUp),
+    /// `+`-separated; the last segment is the key (a single letter/digit/
+    /// punctuation character such as `/`, a punctuation code name such as
+    /// Slash/Period/Comma, or a named key like Enter/Escape/Tab/Backspace/Delete/Space/ArrowUp),
     /// everything before it a modifier (Cmd/Meta/Command, Ctrl/Control,
     /// Alt/Option, Shift).
     Key {

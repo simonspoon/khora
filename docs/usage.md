@@ -474,10 +474,12 @@ Chrome's own accelerators (bookmark dialog, devtools) — those live in the
 browser process, outside what `Input.dispatchKeyEvent` reaches.
 
 The combo is `+`-separated; the last segment is the key (a single
-letter/digit, or a named key: `Enter`, `Escape`, `Tab`, `Backspace`,
+letter/digit/punctuation character such as `/`, a punctuation code name
+(`Slash`, `Period`, `Comma`, `Minus`, `Equal`, `Semicolon`, `Quote`,
+`Backquote`, `BracketLeft`, `BracketRight`, `Backslash`), or a named key: `Enter`, `Escape`, `Tab`, `Backspace`,
 `Delete`, `Space`, `ArrowUp`/`Down`/`Left`/`Right`, `Home`, `End`,
 `PageUp`/`PageDown`), everything before it a modifier (`Cmd`/`Meta`/`Command`,
-`Ctrl`/`Control`, `Alt`/`Option`, `Shift`).
+`Ctrl`/`Control`, `Alt`/`Option`, `Shift`). `Shift+/` reports `key: "/"` with the Shift modifier and `code: "Slash"`; to send the shifted character itself pass it directly (`?`). The `+` key cannot be passed (it is the separator).
 
 ```bash
 khora key "$S" "Cmd+S"           # app's own save handler (page calls preventDefault)
